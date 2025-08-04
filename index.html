@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Farm Assistant Pro</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #4CAF50;
+      --primary-dark: #388E3C;
+      --secondary: #FF9800;
+      --error: #F44336;
+      --success: #4CAF50;
+      --text: #333333;
+      --text-light: #777777;
+      --bg: #FFFFFF;
+      --card-bg: #F9F9F9;
+      --border: #E0E0E0;
+      --shadow: rgba(0, 0, 0, 0.08);
+      --hover: rgba(0, 0, 0, 0.03);
+      --header-height: 60px;
+      --quick-access-height: 50px;
+    }
+
+    .dark-mode {
+      --primary: #66BB6A;
+      --primary-dark: #388E3C;
+      --secondary: #FFA726;
+      --text: #F5F5F5;
+      --text-light: #BDBDBD;
+      --bg: #121212;
+      --card-bg: #1E1E1E;
+      --border: #424242;
+      --shadow: rgba(0, 0, 0, 0.3);
+      --hover: rgba(255, 255, 255, 0.05);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      transition: background-color 0.3s, color 0.3s;
+      line-height: 1.6;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+      padding-top: var(--header-height);
+    }
+
+    /* Header with language selector */
+    .header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: var(--header-height);
+      background: var(--card-bg);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 15px;
+      box-shadow: 0 2px 10px var(--shadow);
+      z-index: 1000;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo i {
+      font-size: 24px;
+      color: var(--primary);
+    }
+
+    .logo h1 {
+      font-size: 18px;
+      font-weight: 700;
+      background: linear-gradient(45deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-controls {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+    }
+
+    .theme-toggle, .language-toggle {
+      background: none;
+      border: none;
+      font-size: 20px;
+      color: var(--text);
+      cursor: pointer;
+      padding: 5px;
+      display: flex;
+      align-items: center;
+    }
+
+    /* Main Content */
+    .content {
+      height: calc(100vh - var(--header-height));
+      overflow-y: auto;
+      padding: 15px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--primary) transparent;
+    }
+
+    .content::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .content::-webkit-scrollbar-thumb {
+      background-color: var(--primary);
+      border-radius: 3px;
+    }
+
+    .content::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 12px var(--shadow);
+      margin-bottom: 20px;
+      transition: transform 0.3s;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-header i {
+      font-size: 24px;
+      color: var(--primary);
+      background: rgba(76, 175, 80, 0.1);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-header h2 {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    /* Services */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .service-card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 15px 10px;
+      box-shadow: 0 3px 8px var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transition: transform 0.3s;
+      cursor: pointer;
+    }
+
+    .service-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px var(--shadow);
+    }
+
+    .service-icon {
+      font-size: 32px;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .service-card h3 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    /* Disease Info */
+    .disease-info {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .symptoms {
+      margin: 10px 0;
+      padding-left: 20px;
+    }
+
+    .symptoms li {
+      margin-bottom: 6px;
+      font-size: 14px;
+      position: relative;
+    }
+
+    .symptoms li:before {
+      content: "•";
+      color: var(--primary);
+      position: absolute;
+      left: -15px;
+      font-size: 18px;
+    }
+
+    .treatment {
+      background: rgba(76, 175, 80, 0.1);
+      border-left: 3px solid var(--primary);
+      padding: 12px;
+      border-radius: 0 8px 8px 0;
+      margin: 15px 0;
+      font-size: 14px;
+    }
+
+    .treatment h4 {
+      margin-bottom: 8px;
+      color: var(--primary);
+      font-size: 16px;
+    }
+
+    /* Chat Interface */
+    .chat-container {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 15px;
+      box-shadow: 0 4px 12px var(--shadow);
+    }
+
+    .chat-messages {
+      height: 300px;
+      overflow-y: auto;
+      margin-bottom: 15px;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.03);
+      scrollbar-width: thin;
+      scrollbar-color: var(--primary) transparent;
+    }
+
+    .dark-mode .chat-messages {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .chat-messages::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .message {
+      max-width: 85%;
+      padding: 10px 15px;
+      margin-bottom: 10px;
+      border-radius: 18px;
+      font-size: 14px;
+      line-height: 1.5;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .message.user {
+      background: rgba(76, 175, 80, 0.15);
+      margin-left: auto;
+      border-bottom-right-radius: 5px;
+    }
+
+    .message.bot {
+      background: rgba(255, 152, 0, 0.15);
+      margin-right: auto;
+      border-bottom-left-radius: 5px;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    .input-group input {
+      flex: 1;
+      padding: 12px 15px;
+      border-radius: 25px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    .input-group input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .send-btn {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: white;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .send-btn:hover {
+      background: var(--primary-dark);
+      transform: scale(1.05);
+    }
+
+    /* Image Upload */
+    .upload-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+      padding: 20px;
+      border: 2px dashed var(--border);
+      border-radius: 16px;
+      margin-bottom: 20px;
+      background: var(--card-bg);
+      text-align: center;
+    }
+
+    .upload-icon {
+      font-size: 48px;
+      color: var(--primary);
+    }
+
+    .file-input {
+      display: none;
+    }
+
+    .upload-btn {
+      padding: 10px 20px;
+      border-radius: 25px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .image-preview {
+      max-width: 100%;
+      border-radius: 12px;
+      margin-top: 15px;
+      display: none;
+    }
+
+    /* Results Container */
+    .results-container {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 20px;
+      margin-top: 20px;
+      display: none;
+    }
+
+    .result-title {
+      color: var(--primary);
+      margin-bottom: 15px;
+      text-align: center;
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    /* Language Switcher */
+    .lang-switcher {
+      position: relative;
+      display: inline-block;
+    }
+
+    .lang-flag {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background-size: cover;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    .lang-en {
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 30"><clipPath id="a"><path d="M0 0v30h60V0z"/></clipPath><clipPath id="b"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><g clip-path="url(#a)"><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30m0-30L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30m0-30L0 30" clip-path="url(#b)" stroke="#C8102E" stroke-width="4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></g></svg>');
+    }
+
+    .lang-sw {
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600"><path fill="#1EB53A" d="M0 0h900v600H0z"/><path fill="#00A3DD" d="M0 0h900v400H0z"/><path fill="#FCD116" d="M0 0h900v200H0z"/><path fill="#000001" d="M0 200h900v200H0z"/></svg>');
+      background-size: 100% 100%;
+    }
+
+    /* Loading Spinner */
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(76, 175, 80, 0.3);
+      border-radius: 50%;
+      border-top: 4px solid var(--primary);
+      animation: spin 1s linear infinite;
+      margin: 20px auto;
+      display: none;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Mobile optimizations */
+    @media (max-width: 480px) {
+      .logo h1 {
+        font-size: 16px;
+      }
+      
+      .service-card {
+        padding: 12px 8px;
+      }
+      
+      .service-icon {
+        font-size: 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header with language selector -->
+  <div class="header">
+    <div class="logo">
+      <i class="fas fa-seedling"></i>
+      <h1>Farm Assistant Pro</h1>
+    </div>
+    <div class="header-controls">
+      <button class="theme-toggle" id="themeToggle">
+        <i class="fas fa-moon"></i>
+      </button>
+      <button class="language-toggle" id="languageToggle">
+        <span class="lang-switcher">
+          <span class="lang-flag lang-en"></span>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="content">
+    <!-- Services Grid -->
+    <div class="card">
+      <div class="card-header">
+        <i class="fas fa-tools"></i>
+        <h2 class="lang" data-key="services">Services</h2>
+      </div>
+      <div class="services-grid">
+        <div class="service-card" data-service="plant">
+          <div class="service-icon">
+            <i class="fas fa-leaf"></i>
+          </div>
+          <h3 class="lang" data-key="plant_disease">Plant Disease</h3>
+        </div>
+        <div class="service-card" data-service="animal">
+          <div class="service-icon">
+            <i class="fas fa-paw"></i>
+          </div>
+          <h3 class="lang" data-key="animal_health">Animal Health</h3>
+        </div>
+        <div class="service-card" data-service="detection">
+          <div class="service-icon">
+            <i class="fas fa-camera"></i>
+          </div>
+          <h3 class="lang" data-key="disease_detection">Disease Detection</h3>
+        </div>
+        <div class="service-card" data-service="advice">
+          <div class="service-icon">
+            <i class="fas fa-lightbulb"></i>
+          </div>
+          <h3 class="lang" data-key="farming_advice">Farming Advice</h3>
+        </div>
+      </div>
+    </div>
+
+    <!-- Disease Detection Section -->
+    <div class="card" id="diseaseCard">
+      <div class="card-header">
+        <i class="fas fa-diagnoses"></i>
+        <h2 class="lang" data-key="disease_detection">Disease Detection</h2>
+      </div>
+      <p class="lang" data-key="disease_desc">Upload a photo of your plant or animal to identify diseases:</p>
+      
+      <div class="upload-container" id="uploadContainer">
+        <i class="fas fa-cloud-upload-alt upload-icon"></i>
+        <h3 class="lang" data-key="upload_title">Upload Plant/Animal Photo</h3>
+        <p class="lang" data-key="upload_desc">JPG, PNG - Max 5MB</p>
+        <button class="upload-btn" id="uploadBtn">
+          <i class="fas fa-file-upload"></i> <span class="lang" data-key="choose_file">Choose File</span>
+        </button>
+        <input type="file" class="file-input" id="fileInput" accept="image/*">
+        <img id="imagePreview" class="image-preview" alt="Preview">
+      </div>
+      
+      <div class="spinner" id="spinner"></div>
+      
+      <div class="results-container" id="resultsContainer">
+        <h3 class="result-title lang" data-key="analysis_result">Analysis Result</h3>
+        <div id="diseaseResult"></div>
+      </div>
+    </div>
+
+    <!-- AI Chat Assistant -->
+    <div class="card">
+      <div class="card-header">
+        <i class="fas fa-robot"></i>
+        <h2 class="lang" data-key="ai_assistant">AI Farming Assistant</h2>
+      </div>
+      <p class="lang" data-key="assistant_desc">Ask any farming-related question in English or Swahili:</p>
+      
+      <div class="chat-container">
+        <div class="chat-messages" id="chatMessages">
+          <div class="message bot">
+            <span class="lang" data-key="welcome_message">Hello! I'm your Farm Assistant. How can I help with your farming today?</span>
+          </div>
+        </div>
+        
+        <div class="input-group">
+          <input type="text" id="userInput" class="lang-placeholder" data-key="ask_question" placeholder="Ask about crops, animals, or farm management...">
+          <button class="send-btn" id="sendBtn">
+            <i class="fas fa-paper-plane"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // API Configuration
+    const API_KEY = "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";
+    const MODEL = "mistralai/mistral-small-3.2-24b-instruct:free";
+    
+    // Language support
+    const translations = {
+      en: {
+        services: "Services",
+        plant_disease: "Plant Disease",
+        animal_health: "Animal Health",
+        disease_detection: "Disease Detection",
+        farming_advice: "Farming Advice",
+        disease_desc: "Upload a photo of your plant or animal to identify diseases:",
+        upload_title: "Upload Plant/Animal Photo",
+        upload_desc: "JPG, PNG - Max 5MB",
+        choose_file: "Choose File",
+        analysis_result: "Analysis Result",
+        ai_assistant: "AI Farming Assistant",
+        assistant_desc: "Ask any farming-related question in English or Swahili:",
+        welcome_message: "Hello! I'm your Farm Assistant. How can I help with your farming today?",
+        ask_question: "Ask about crops, animals, or farm management...",
+        analyzing: "Analyzing image...",
+        no_file: "Please select an image file first",
+        error_occurred: "An error occurred. Please try again.",
+        current_lang: "English"
+      },
+      sw: {
+        services: "Huduma",
+        plant_disease: "Magonjwa ya Mazao",
+        animal_health: "Afya ya Wanyama",
+        disease_detection: "Kugundua Magonjwa",
+        farming_advice: "Ushauri wa Kilimo",
+        disease_desc: "Pakia picha ya mmea au mnyama wako kutambua magonjwa:",
+        upload_title: "Pakia Picha ya Mmea/Mnyama",
+        upload_desc: "JPG, PNG - Kikomo cha 5MB",
+        choose_file: "Chagua Faili",
+        analysis_result: "Matokeo ya Uchambuzi",
+        ai_assistant: "Msaidizi wa Kilimo wa AI",
+        assistant_desc: "Uliza swali lolote linalohusiana na kilimo kwa Kiingereza au Kiswahili:",
+        welcome_message: "Habari! Mimi ni Msaidizi wako wa Kilimo. Ninaweza kukusaidiaje na shughuli zako za kilimo leo?",
+        ask_question: "Uliza kuhusu mazao, wanyama, au usimamizi wa shamba...",
+        analyzing: "Inachambua picha...",
+        no_file: "Tafadhali chagua faili ya picha kwanza",
+        error_occurred: "Hitilafu imetokea. Tafadhali jaribu tena.",
+        current_lang: "Kiswahili"
+      }
+    };
+
+    let currentLang = 'en';
+    const langToggle = document.getElementById('languageToggle');
+    
+    // Set language
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.querySelectorAll('.lang').forEach(el => {
+        const key = el.getAttribute('data-key');
+        if (translations[lang][key]) {
+          el.textContent = translations[lang][key];
+        }
+      });
+      
+      document.querySelectorAll('.lang-placeholder').forEach(el => {
+        const key = el.getAttribute('data-key');
+        if (translations[lang][key]) {
+          el.placeholder = translations[lang][key];
+        }
+      });
+      
+      // Update language flag
+      const flag = langToggle.querySelector('.lang-flag');
+      flag.className = `lang-flag lang-${lang === 'en' ? 'en' : 'sw'}`;
+    }
+    
+    // Toggle language
+    langToggle.addEventListener('click', () => {
+      const newLang = currentLang === 'en' ? 'sw' : 'en';
+      setLanguage(newLang);
+    });
+    
+    // Theme toggle
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = themeToggle.querySelector('i');
+    
+    // Check saved theme
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+      document.body.classList.add('dark-mode');
+      themeIcon.className = 'fas fa-sun';
+    }
+    
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      
+      if (document.body.classList.contains('dark-mode')) {
+        themeIcon.className = 'fas fa-sun';
+        localStorage.setItem('theme', 'dark');
+      } else {
+        themeIcon.className = 'fas fa-moon';
+        localStorage.setItem('theme', 'light');
+      }
+    });
+    
+    // File upload handling
+    const uploadBtn = document.getElementById('uploadBtn');
+    const fileInput = document.getElementById('fileInput');
+    const imagePreview = document.getElementById('imagePreview');
+    const spinner = document.getElementById('spinner');
+    const resultsContainer = document.getElementById('resultsContainer');
+    const diseaseResult = document.getElementById('diseaseResult');
+    
+    uploadBtn.addEventListener('click', () => {
+      fileInput.click();
+    });
+    
+    fileInput.addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      
+      // Check file type and size
+      if (!file.type.match('image.*')) {
+        alert(currentLang === 'en' ? 'Please select an image file' : 'Tafadhali chagua faili ya picha');
+        return;
+      }
+      
+      if (file.size > 5 * 1024 * 1024) {
+        alert(currentLang === 'en' ? 'File size exceeds 5MB limit' : 'Ukubwa wa faili unazidi kikomo cha 5MB');
+        return;
+      }
+      
+      // Show preview
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        imagePreview.src = event.target.result;
+        imagePreview.style.display = 'block';
+        
+        // Start analysis
+        analyzeImage(event.target.result);
+      };
+      reader.readAsDataURL(file);
+    });
+    
+    // Analyze image with API
+    async function analyzeImage(imageData) {
+      spinner.style.display = 'block';
+      resultsContainer.style.display = 'none';
+      
+      try {
+        // Show analyzing message
+        diseaseResult.innerHTML = `<p><i class="fas fa-spinner fa-spin"></i> ${translations[currentLang].analyzing}</p>`;
+        resultsContainer.style.display = 'block';
+        
+        // Call the API
+        const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${API_KEY}`,
+            "Content-Type": "application/json",
+            "HTTP-Referer": window.location.href,
+            "X-Title": "Farm Assistant"
+          },
+          body: JSON.stringify({
+            model: MODEL,
+            messages: [
+              {
+                role: "user",
+                content: [
+                  {
+                    type: "text",
+                    text: "Analyze this agricultural image for plant or animal diseases. Provide detailed diagnosis and treatment recommendations. Format response with clear sections for Disease Name, Symptoms, and Treatment."
+                  },
+                  {
+                    type: "image_url",
+                    image_url: {
+                      url: imageData
+                    }
+                  }
+                ]
+              }
+            ]
+          })
+        });
+        
+        if (!response.ok) {
+          throw new Error(`API error: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        const content = data.choices[0].message.content;
+        
+        // Format the response with line breaks
+        const formattedContent = content.replace(/\n/g, '<br>');
+        
+        // Display results
+        diseaseResult.innerHTML = formattedContent;
+        resultsContainer.style.display = 'block';
+      } catch (error) {
+        console.error('Error analyzing image:', error);
+        diseaseResult.innerHTML = `<p class="error">${translations[currentLang].error_occurred}</p>`;
+        resultsContainer.style.display = 'block';
+      } finally {
+        spinner.style.display = 'none';
+      }
+    }
+    
+    // Chat functionality
+    const chatMessages = document.getElementById('chatMessages');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+    
+    function addMessage(text, isUser = false) {
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+      messageDiv.innerHTML = text;
+      chatMessages.appendChild(messageDiv);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+    
+    async function handleUserMessage() {
+      const message = userInput.value.trim();
+      if (!message) return;
+      
+      addMessage(message, true);
+      userInput.value = '';
+      
+      // Show typing indicator
+      const typingIndicator = document.createElement('div');
+      typingIndicator.className = 'message bot';
+      typingIndicator.innerHTML = '<i class="fas fa-ellipsis-h"></i>';
+      chatMessages.appendChild(typingIndicator);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      
+      try {
+        // Call the API
+        const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${API_KEY}`,
+            "Content-Type": "application/json",
+            "HTTP-Referer": window.location.href,
+            "X-Title": "Farm Assistant"
+          },
+          body: JSON.stringify({
+            model: MODEL,
+            messages: [
+              {
+                role: "system",
+                content: "You are an expert farming assistant. Provide clear, practical advice for farmers in " + 
+                         (currentLang === 'en' ? "English" : "Swahili") + ". Cover crops, livestock, soil management, pest control, and sustainable practices."
+              },
+              {
+                role: "user",
+                content: message
+              }
+            ]
+          })
+        });
+        
+        if (!response.ok) {
+          throw new Error(`API error: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        const content = data.choices[0].message.content;
+        
+        // Remove typing indicator
+        typingIndicator.remove();
+        
+        // Format the response with line breaks
+        const formattedContent = content.replace(/\n/g, '<br>');
+        
+        // Add bot message
+        addMessage(formattedContent, false);
+      } catch (error) {
+        console.error('Error in chat:', error);
+        
+        // Remove typing indicator
+        typingIndicator.remove();
+        
+        // Show error message
+        addMessage(translations[currentLang].error_occurred, false);
+      }
+    }
+    
+    sendBtn.addEventListener('click', handleUserMessage);
+    userInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') handleUserMessage();
+    });
+    
+    // Initialize
+    setLanguage('en');
+    
+    // Add sample chat messages
+    setTimeout(() => {
+      addMessage(currentLang === 'en' ? 
+        "You can ask me about crop diseases, animal health, or farming techniques. Try asking: 'How do I treat tomato blight?'" : 
+        "Unaweza kuniuliza kuhusu magonjwa ya mazao, afya ya mifugo, au mbinu za kilimo. Jaribu kuuliza: 'Je, ninatibu blight ya nyanya vipi?'", false);
+    }, 1500);
+  </script>
+</body>
+</html>
